@@ -104,7 +104,6 @@ public class SinglyLinkedList<T> {
      * @param value valor a buscar
      * @return cantidad de ocurrencias encontradas
      */
-    
     public int countOccurrences(T value) {
         int count = 0;
         SimpleNode<T> current = head;
@@ -117,23 +116,7 @@ public class SinglyLinkedList<T> {
         return count;
     }
     
-    @Override
-    public String toString() {
-        StringBuilder builder = new StringBuilder("[");
-        SimpleNode<T> current = head;
-        
-        while (current != null) {
-            builder.append(current.getValue());
-            if (current.getNext() != null) {
-                builder.append(", "); 
-            }
-            current = current.getNext();
-        }
-        
-        builder.append("]");
-        return builder.toString();
-    }
-
+    
     /**
      * RETO 2 (intermedio):
      * Limpia completamente la lista y retorna cuántos nodos fueron eliminados.
@@ -154,24 +137,22 @@ public class SinglyLinkedList<T> {
      *
      * @return cantidad de nodos eliminados
      */
-    
     public int clean() {
-        int count = 0;
+        int removed = 0;
         SimpleNode<T> current = head;
-        
-          while (current != null) {
-        	  SimpleNode<T> siguiente = current.getNext();
-        	  current.setNext(null);
-        	  count++;
-        	  current = siguiente;	  
-          }
-        	
-          head = null;
-          tail = null;
-          size = 0;
-          
-          return count;
+
+        while (current != null) {
+            SimpleNode<T> next = current.getNext();
+            current.setNext(null);
+            current = next;
+            removed++;
         }
+
+        head = null;
+        tail = null;
+        size = 0;
+        return removed;
+    }
 
     /**
      * RETO 3 (intermedio/avanzado):
@@ -196,27 +177,24 @@ public class SinglyLinkedList<T> {
      * - Lista con varios elementos.
      */
     public void reverseInPlace() {
-    	if (head == null || head.getNext() == null) {
+        if (head == null || head.getNext() == null) {
             return;
         }
-    	
-    	SimpleNode<T> provious = null;
-    	SimpleNode<T> current = head;
-    	SimpleNode<T> nuevoTail = head;
-    	
-    	while (current != null) {
-    		SimpleNode<T> next = current.getNext();
-    		current.setNext(provious);
-    		provious = current;
-    		current = next;
-    		}
-    		
-    	head = provious;
-    	tail = nuevoTail;
-    	tail.setNext(null);
-    	}
-    	
-    
+
+        SimpleNode<T> previous = null;
+        SimpleNode<T> current = head;
+        tail = head;
+
+        while (current != null) {
+            SimpleNode<T> next = current.getNext();
+            current.setNext(previous);
+            previous = current;
+            current = next;
+        }
+
+        head = previous;
+    }
+
     /**
      * RETO 4 (avanzado):
      * Elimina duplicados conservando la primera aparición de cada valor.
@@ -237,32 +215,48 @@ public class SinglyLinkedList<T> {
      * @return cantidad de nodos eliminados por duplicados
      */
     public int removeDuplicates() {
-    	    int count = 0;
-    	    SimpleNode<T> outer = head;
+        int removed = 0;
+        SimpleNode<T> current = head;
 
-    	    while (outer != null) {
-    	        SimpleNode<T> runner = outer;
+        while (current != null) {
+            SimpleNode<T> runnerPrevious = current;
+            SimpleNode<T> runner = current.getNext();
 
-    	        while (runner.getNext() != null) {
-    	            if (isSameValue(runner.getNext().getValue(), outer.getValue())) {
-    	                
-    	               if (runner.getNext() == tail) {
-    	                    tail = runner; 
-    	                }
-    	                runner.setNext(runner.getNext().getNext());
-    	                count++;
-    	                size--;
-    	            } else {
-    	                runner = runner.getNext(); 
-    	            }
-    	        }
+            while (runner != null) {
+                if (isSameValue(current.getValue(), runner.getValue())) {
+                    runnerPrevious.setNext(runner.getNext());
+                    if (runner == tail) {
+                        tail = runnerPrevious;
+                    }
+                    size--;
+                    removed++;
+                    runner = runnerPrevious.getNext();
+                } else {
+                    runnerPrevious = runner;
+                    runner = runner.getNext();
+                }
+            }
 
-    	        outer = outer.getNext();
-    	    }
+            current = current.getNext();
+        }
 
-    	    return count;
-    	}
-    
+        return removed;
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder builder = new StringBuilder("[");
+        SimpleNode<T> current = head;
+        while (current != null) {
+            builder.append(current.getValue());
+            if (current.getNext() != null) {
+                builder.append(", ");
+            }
+            current = current.getNext();
+        }
+        builder.append("]");
+        return builder.toString();
+    }
 
     private boolean isSameValue(T left, T right) {
         return left == right || (left != null && left.equals(right));
